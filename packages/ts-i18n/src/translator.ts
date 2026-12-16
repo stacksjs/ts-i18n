@@ -21,10 +21,17 @@ function uniquePush(arr: string[], v: string) {
     arr.push(v)
 }
 
-export function createTranslator<TBase = TranslationTree>(
-  locales: Record<string, TranslationTree>,
-  cfg: Pick<I18nConfig, 'defaultLocale' | 'fallbackLocale'>,
-): TranslatorFor<TBase> {
+export function createTranslator<
+  const TLocales extends Record<string, TranslationTree>,
+  TDefault extends keyof TLocales & string = keyof TLocales & string,
+  TBase = TLocales[TDefault],
+>(
+  locales: TLocales,
+  cfg: {
+    defaultLocale: TDefault
+    fallbackLocale?: (keyof TLocales & string) | ReadonlyArray<keyof TLocales & string>
+  },
+): TranslatorFor<TBase, keyof TLocales & string> {
   const defaultLocale = cfg.defaultLocale
   const fallbackLocale = cfg.fallbackLocale
 
@@ -39,11 +46,11 @@ export function createTranslator<TBase = TranslationTree>(
       uniquePush(tryLocales, locale)
     uniquePush(tryLocales, defaultLocale)
     if (fallbackLocale) {
-      if (Array.isArray(fallbackLocale)) {
-        for (const fl of fallbackLocale) uniquePush(tryLocales, fl)
+      if (typeof fallbackLocale === 'string') {
+        uniquePush(tryLocales, fallbackLocale)
       }
       else {
-        uniquePush(tryLocales, fallbackLocale)
+        for (const fl of fallbackLocale) uniquePush(tryLocales, fl)
       }
     }
 
