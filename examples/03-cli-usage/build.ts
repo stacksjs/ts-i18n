@@ -113,29 +113,6 @@ async function build() {
   }
 }
 
-async function generateTypes(translations: any, outFile: string) {
-  const keys = collectKeys(translations.en).sort()
-  const union = keys.map(k => JSON.stringify(k)).join(' | ')
-  const content = `export type TranslationKey = ${union}\n`
-
-  await mkdir(outFile.split('/').slice(0, -1).join('/'), { recursive: true })
-  await Bun.write(outFile, content)
-}
-
-function collectKeys(obj: any, prefix = ''): string[] {
-  const keys: string[] = []
-  for (const [key, value] of Object.entries(obj)) {
-    const fullKey = prefix ? `${prefix}.${key}` : key
-    if (value && typeof value === 'object' && !Array.isArray(value)) {
-      keys.push(...collectKeys(value, fullKey))
-    }
-    else {
-      keys.push(fullKey)
-    }
-  }
-  return keys
-}
-
 // Handle CLI arguments
 if (args.includes('--help') || args.includes('-h')) {
   showHelp()
